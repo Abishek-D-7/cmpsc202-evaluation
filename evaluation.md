@@ -1,7 +1,7 @@
 # Deliverable 2: Implementation and Evaluation
 
 **Team:** Lynsey Arthur, Abishek Dhakal, Jayden Wilson, Sam  
-**Date:** [TODO]  
+**Date:** November 19th, 2026  
 **Status:** Template — replace every placeholder with actual implementation details and measured results.
 
 ## Problem and approach

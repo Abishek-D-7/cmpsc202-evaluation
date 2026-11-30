@@ -2,11 +2,10 @@
 
 **Team:** Lynsey Arthur, Abishek Dhakal, Jayden Wilson, Sam  
 **Date:** November 19th, 2026  
-**Status:** Template — replace every placeholder with actual implementation details and measured results.
 
 ## Problem and approach
 
-Given an image with $m$ rows and $n$ columns, find a single minimum-energy vertical seam to remove. A seam contains one pixel in every row, and the column positions in consecutive rows differ by at most one. Pixel energy measures visual importance; the exact energy function is still to be chosen. The cost of a seam is the sum of its pixels' energies.
+Given an image with $m$ rows and $n$ columns, find a single minimum-energy vertical seam to remove. A seam contains one pixel in every row, and the column positions in consecutive rows differ by at most one. Pixel energy measures visual importance using the differences between horizontal and vertical neighbors. For RGB pixels, the differences across all three color channels are added. At image edges, the pixel itself replaces a missing neighbor. The cost of a seam is the sum of its pixels' energies.
 
 - **Baseline:** Recursively enumerate all valid vertical seams, calculate each seam's total energy, and retain a minimum-energy seam.
 - **Dynamic programming:** Let $M[i][j]$ be the minimum total energy of a seam through rows $0$ to $i$ that ends at pixel $(i,j)$. Initialize $M[0][j] = E[0][j]$. For each remaining row, compute
@@ -17,9 +16,9 @@ Given an image with $m$ rows and $n$ columns, find a single minimum-energy verti
 
 ## Implementation
 
-The planned implementation will store pixel energies and cumulative costs in two-dimensional arrays and record the selected predecessor column for each entry. It will fill the cost matrix from top to bottom, select a minimum in the last row, and backtrack to produce one column index per row. It can then remove those pixels while preserving the order of the remaining pixels in each row. The baseline and dynamic programming method should use the same energy function and a consistent tie rule so their results can be compared.
+The implementation stores pixel energies and cumulative costs in two-dimensional arrays and records the selected predecessor column for each entry. It fills the cost matrix from top to bottom, selects a minimum in the last row, and backtracks to produce one column index per row. It then removes those pixels while preserving the order of the remaining pixels in each row. The baseline and dynamic programming method use the same energy values and tie rule: choose the leftmost bottom pixel, then the leftmost predecessor at each step.
 
-Computing the energy matrix and filling the dynamic programming table each take $O(mn)$ time, assuming constant time per pixel; backtracking takes $O(m)$ time. The cost and predecessor tables use $O(mn)$ auxiliary space, excluding the input and output image. Removing the seam and constructing the output also takes $O(mn)$ time and requires space for an $m$ by $(n-1)$ output image. The recursive baseline has exponential worst-case running time, bounded by $O(nm3^{m-1})$, and uses $O(m)$ auxiliary space for the recursion and current seam, excluding the energy matrix and output. These are planned bounds; implementation details and the energy function should be updated once chosen.
+Computing the energy matrix and filling the dynamic programming table each take $O(mn)$ time, assuming constant time per pixel; backtracking takes $O(m)$ time. The cost and predecessor tables each have $m$ rows and $n$ columns. Removing the seam and constructing the output also takes $O(mn)$ time and requires space for an $m$ by $(n-1)$ output image. The recursive baseline has exponential worst-case running time, bounded by $O(nm3^{m-1})$, and keeps track of the current seam as it explores each possibility. These bounds describe the implementation in `src/main.py`.
 
 ## Testing
 
@@ -32,7 +31,3 @@ Computing the energy matrix and filling the dynamic programming table each take 
 ## Findings and limitations
 
 [TODO: summarize the observed scaling and comparison using the measured data. Explain any timeouts, variation, and limits of the experiment. Include a visual observation of the output if tested; low-energy removal may still distort important structures or retain high-contrast static.]
-
-## Contributions
-
-- Abishek Dhakal, Lynsey Arthur, Jayden Wilson, Sam

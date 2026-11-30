@@ -1,74 +1,70 @@
+"""Tests for finding and removing one vertical seam.
+
+Run with: python -m unittest discover -s Tests -p 'test.py'
 """
-We'll be testing that the dynamic programming algorithm correctly identifies the minimum-energy vertical seam in an image. The test will focus
-on the correctness of the seam identification and the energy calculation. The test will focus on the correctness of the selected seam, proper
-handling of boundary conditions, and its ability to handle various image sizes and energy distributions.It'll be tested using numerical energy 
-with expected calculated results.
 
--------------
-Test Cases:
---------------
+import unittest
 
-1. Small Image Test
-    - Input: A small 1x1 image with known energy values.
-    - Expected Output: The correct minimum-energy vertical seam and its energy value.
+from src.main import (calculate_energy, carve_one_seam, find_seam,
+                      find_seam_recursive, remove_seam)
 
-2. Single Row Test
-    - Input: A 1x5 image with known energy values.
-    - Expected Output: The correct minimum-energy vertical seam and its energy value.
 
-3. Single Column Test
-    - Input: A 5x1 image with known energy values.
-    - Expected Output: The correct minimum-energy vertical seam and its energy value.
+class SeamTests(unittest.TestCase):
+    def test_small_and_single_row(self):
+        self.assertEqual(find_seam([[7]]), ([0], 7))
+        self.assertEqual(find_seam([[5, 2, 3, 2, 8]]), ([1], 2))
 
-4. Uniform Energy Test
-    - Input: A 3x3 image where all pixels have the same energy value.
-    - Expected Output: Any vertical seam can be chosen, and the energy value should be the same for all seams.
+    def test_single_column(self):
+        self.assertEqual(find_seam([[1], [2], [3], [4], [5]]),
+                         ([0, 0, 0, 0, 0], 15))
 
-5. Diagonal Energy Test
-    - Input: A 4x4 image with energy values increasing diagonally.
-    - Expected Output: The correct minimum-energy vertical seam and its energy value.
+    def test_uniform_energy_and_ties(self):
+        energy = [[1, 1, 1] for _ in range(3)]
+        self.assertEqual(find_seam(energy), ([0, 0, 0], 3))
+        self.assertEqual(find_seam_recursive(energy), find_seam(energy))
 
-6. Left Boundary Test
-    - Input: A 4x4 image with lower energy values on the leftmost column.
-    - Expected Output: The correct minimum-energy vertical seam that starts from the left boundary and its energy value.
+    def test_diagonal_and_boundaries(self):
+        cases = [
+            ([[0, 9, 9, 9], [9, 0, 9, 9], [9, 9, 0, 9], [9, 9, 9, 0]],
+             [0, 1, 2, 3]),
+            ([[0, 9, 9], [0, 9, 9], [0, 9, 9]], [0, 0, 0]),
+            ([[9, 9, 0], [9, 9, 0], [9, 9, 0]], [2, 2, 2]),
+        ]
+        for energy, expected in cases:
+            with self.subTest(energy=energy):
+                self.assertEqual(find_seam(energy), (expected, 0))
+                self.assertEqual(find_seam_recursive(energy), (expected, 0))
 
-7. Right Boundary Test
-    - Input: A 4x4 image with lower energy values on the rightmost column.
-    - Expected Output: The correct minimum-energy vertical seam that starts from the right boundary and its energy value.
+    def test_competing_paths_against_baseline(self):
+        energy = [[2, 1, 2], [1, 4, 1], [2, 1, 2], [1, 4, 1]]
+        seam, cost = find_seam(energy)
+        self.assertEqual((seam, cost), find_seam_recursive(energy))
+        self.assertEqual(cost, 4)
+        self.assertTrue(all(abs(a - b) <= 1 for a, b in zip(seam, seam[1:])))
 
-8. Mulitple Competing Paths
-    - Input: A 5x5 image with multiple paths having the same minimum energy.
-    - Expected Output: The correct minimum-energy vertical seam and its energy value, ensuring that the algorithm can handle ties correctly.
+    def test_energy_for_grayscale_and_rgb(self):
+        self.assertEqual(calculate_energy([[0, 10], [20, 30]]),
+                         [[30, 30], [30, 30]])
+        self.assertEqual(calculate_energy([[(0, 0, 0), (1, 2, 3)]]),
+                         [[6, 6]])
 
----------------------------
-Image Handling and Checks:
----------------------------
+    def test_removal_and_complete_workflow(self):
+        image = [[0, 10], [20, 30]]
+        self.assertEqual(carve_one_seam(image), ([[10], [30]], [0, 0], 60))
+        self.assertEqual(image, [[0, 10], [20, 30]])
+        self.assertEqual(remove_seam([[1, 2, 3], [4, 5, 6]], [1, 2]),
+                         [[1, 3], [4, 5]])
 
-The Following checks will be performed to ensure the algorithm handles various image sizes and energy distributions correctly:
+    def test_invalid_inputs(self):
+        for energy in ([], [[]], [[1], [1, 2]]):
+            with self.subTest(energy=energy), self.assertRaises(ValueError):
+                find_seam(energy)
+        for seam in ([0], [0, 2], [0, 3]):
+            with self.subTest(seam=seam), self.assertRaises(ValueError):
+                remove_seam([[1, 2, 3], [4, 5, 6]], seam)
+        with self.assertRaises(ValueError):
+            remove_seam([[1]], [0])
 
-- Valid Input: Confirms that the input image is a valid 2D array with numerical energy values.
-- Empty Input: Ensures that the algorithm can handle an empty image gracefully without errors.
-- Boundary Conditions: Tests that the algorithm correctly handles images with only one row or one column.
-- Seam Connectivity: Ensures that the identified seam is continuous from the top to the bottom of the image without any breaks.
-- Seam Length: Confirms that the length of the identified seam matches the height of the image.
-- Minimum Energy Calculation: Validates that the energy of the identified seam is indeed the minimum possible energy for any vertical seam in the image.
 
----------------
-Limitations:
----------------
-
-Considered limitations the algorithm may have:
-
-1. Energy Calculation Accuracy: The algorithm's energy calculation may not be accurate for certain complex images, leading to incorrect seam identification.
-2. Tie Breaking: In cases where multiple seams have the same minimum energy, the algorithm may not consistently choose the same seam, leading to non-deterministic results.
-3. Image Distortions: The algorithm may not handle images with extreme distortions or noise well, potentially leading to incorrect seam identification.
-4. Memory Usage: For very large images, the algorithm may consume significant memory, potentially leading to performance issues or crashes.
-
------------
-Approach
------------
-
-The test cases will be implemented using a unit testing framework, such as pytest or unittest. Each test case will be defined as a separate function, and assertions will be used to verify that the output of the dynamic programming algorithm matches the expected results. 
-The tests will cover a variety of scenarios, including edge cases and typical use cases, to ensure comprehensive coverage of the algorithm's functionality. 
-Once complete, the tests will be run to validate the correctness and robustness of the dynamic programming algorithm for identifying minimum-energy vertical seams in images.
-"""
+if __name__ == '__main__':
+    unittest.main()

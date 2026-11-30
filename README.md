@@ -1,3 +1,5 @@
 # Deliverable 2: Seam Carving Implementation and Evaluation
 
-Build a prototype that narrows an image by repeatedly removing a low-energy vertical seam. A seam contains one pixel per row, and consecutive columns differ by at most one. Compare the baseline and proposed dynamic programming algorithm under the same energy definition and inputs. The baseline exhaustively enumerates seams and the proposed method uses dynamic programming. Both recalculate energy after each removal and use the same tie rule.
+We decided to use the simplified approach: find and remove one vertical seam rather than repeatedly removing multiple seams. A seam contains one pixel per row, and consecutive columns differ by at most one.
+
+The project compares a recursive baseline that enumerates all valid seams with a bottom-up dynamic programming algorithm. Both methods use the same pixel energy values and tie rule to find a minimum-energy seam.

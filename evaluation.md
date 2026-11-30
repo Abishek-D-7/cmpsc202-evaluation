@@ -6,18 +6,20 @@
 
 ## Problem and approach
 
-We narrow an image of height $n$ and width $m$ by removing $k$ vertical seams. Each seam contains one pixel per row; consecutive columns differ by at most one. Pixel energy represents [TODO: exact measure of visual importance]. Lower-energy seams are preferred.
+Given an image with $m$ rows and $n$ columns, find a single minimum-energy vertical seam to remove. A seam contains one pixel in every row, and the column positions in consecutive rows differ by at most one. Pixel energy measures visual importance; the exact energy function is still to be chosen. The cost of a seam is the sum of its pixels' energies.
 
-- **Baseline:** Recursively enumerate every valid seam, accumulate its energy, and retain a minimum-energy seam. The baseline does not reuse subproblem results.
-- **Proposed algorithm:** For energy $E[r][c]$, set $D[0][c] = E[0][c]$ and $D[r][c] = E[r][c] + \min_p D[r-1][p]$, where $p$ ranges over valid adjacent predecessor columns. Start at the smallest minimum in the bottom row and follow stored predecessors upward.
-- **Multiple removals:** Remove the selected seam while preserving each row’s remaining pixel order, then recompute energies on the updated image. Repeat until reaching `target_width`.
-- **Scope of optimality:** Dynamic programming can find a minimum-energy seam for the current image under the chosen energy function. Repeating this choice does not by itself prove that the entire sequence of $k$ removals has minimum total cost; state any stronger claim only if it is established.
+- **Baseline:** Recursively enumerate all valid vertical seams, calculate each seam's total energy, and retain a minimum-energy seam.
+- **Dynamic programming:** Let $M[i][j]$ be the minimum total energy of a seam through rows $0$ to $i$ that ends at pixel $(i,j)$. Initialize $M[0][j] = E[0][j]$. For each remaining row, compute
+
+  $$M[i][j] = E[i][j] + \min_{p \in \{j-1,j,j+1\},\;0 \le p < n} M[i-1][p].$$
+
+  The minimum entry in the last row gives the cost of an optimal seam. Follow the chosen predecessor for each pixel upward to recover the seam. This finds a minimum-energy seam because every valid seam ending at $(i,j)$ must come from one of those valid predecessor pixels.
 
 ## Implementation
 
-For an image of current width $w$, the proposed method takes [TODO] time per seam and uses [TODO] auxiliary space. **Auxiliary space** is extra working memory beyond the input and output; specify whether copies, energy tables, parent pointers, and output storage are included. The baseline takes [TODO] time and [TODO] auxiliary space, with assumptions stated. Give total costs for $k$ removals if analyzed, accounting for shrinking width and energy recomputation.
+The planned implementation will store pixel energies and cumulative costs in two-dimensional arrays and record the selected predecessor column for each entry. It will fill the cost matrix from top to bottom, select a minimum in the last row, and backtrack to produce one column index per row. It can then remove those pixels while preserving the order of the remaining pixels in each row. The baseline and dynamic programming method should use the same energy function and a consistent tie rule so their results can be compared.
 
- [TODO: describe the representation actually used and, if investigated, the tradeoff or measurements. Do not claim an improvement without evidence.]
+Computing the energy matrix and filling the dynamic programming table each take $O(mn)$ time, assuming constant time per pixel; backtracking takes $O(m)$ time. The cost and predecessor tables use $O(mn)$ auxiliary space, excluding the input and output image. Removing the seam and constructing the output also takes $O(mn)$ time and requires space for an $m$ by $(n-1)$ output image. The recursive baseline has exponential worst-case running time, bounded by $O(nm3^{m-1})$, and uses $O(m)$ auxiliary space for the recursion and current seam, excluding the energy matrix and output. These are planned bounds; implementation details and the energy function should be updated once chosen.
 
 ## Testing
 

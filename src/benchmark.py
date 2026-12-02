@@ -2,7 +2,6 @@
 # Measures the run time of the benchmark algorithm and proposed algorithm
 
 from time import perf_counter
-import numpy as np
 import pandas as pd
 from data import datasets
 from main import find_seam, find_seam_recursive, calculate_energy, carve_one_seam, remove_seam
@@ -23,7 +22,7 @@ def benchmark_algos(algo, test_cases, repeat = 5):
             algo(grid)
             end = perf_counter()
             times.append((name, pixel, end - start))
-        return times
+    return times
 
 def run_benchmarks():
     test_cases = test_data()
@@ -45,9 +44,9 @@ def run_benchmarks():
     ]
 
     remove_times = benchmark_algos(
-        lambda case: remove_seam(case[0], case[1], seam_cases, repeat = 5)
+        lambda case: remove_seam(case[0], case[1]), seam_cases, repeat = 5
     )
-
+    
     df_energy = pd.DataFrame(energy_times, columns = ["Dataset", "Pixel", "Time"])
     df_energy["Algorithm"] = "calculated_energy"
 
@@ -58,19 +57,19 @@ def run_benchmarks():
     df_base["Algorithm"] = "Baseline"
 
     df_remove = pd.DataFrame(remove_times, columns = ["Dataset", "Pixel", "Time"])
-    df_remove("Algorithm") = "remove_seam"
+    df_remove["Algorithm"] = "remove_seam"
 
     df_carve = pd.DataFrame(carve_times, columns = ["Dataset", "Pixel", "Time"])
-    df_carve("Algorithm") = "carve_one_seam"
+    df_carve["Algorithm"] = "carve_one_seam"
 
     df_all = pd.concat(
         [df_energy, df_proposed, df_base, df_remove, df_carve], ignore_index = True
     )
 
-    df_all.to_csv("emperical_results.csv", index = False)
+    df_all.to_csv("empirical_results.csv", index = False)
     print("All Times: ")
     print(df_all)
 
 
 if __name__ == '__main__':
-    run_benchmarks
+    run_benchmarks()

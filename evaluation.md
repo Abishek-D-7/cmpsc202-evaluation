@@ -22,7 +22,13 @@ Computing the energy matrix and filling the dynamic programming table each take 
 
 ## Testing
 
-[TODO: add meaningful cases, image handling checks, and any known limitations.]
+We used Python's `unittest` framework to check seam selection, energy calculation, removal, and invalid inputs. Run the suite with `python -m unittest discover -s Tests -p 'test.py'`. All eight tests passed.
+
+The seam tests cover a single pixel, a single row, a single column, uniform energies with ties, diagonal paths, and paths along both image boundaries. They also compare the dynamic programming result with the recursive baseline on tied, boundary, diagonal, and competing-path cases. For a competing-path matrix, the test checks the expected minimum cost and verifies that consecutive seam columns differ by at most one.
+
+Image-handling tests check grayscale and RGB energy calculations, including edge pixels, and verify that removing a seam preserves the remaining pixel order. An end-to-end example checks the carved image, selected seam, and cost, as well as confirming that the input image is unchanged. Invalid-input tests check empty and nonrectangular energy matrices, seams of the wrong length, disconnected or out-of-range seams, and removal from a one-column image.
+
+These tests use small, in-memory arrays rather than image files. They do not assess visual quality on photographs or prove correctness for every possible input; comparisons with the recursive baseline are limited to selected small matrices.
 
 ## Benchmark method
 

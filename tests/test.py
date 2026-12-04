@@ -1,6 +1,6 @@
 """Tests for finding and removing one vertical seam.
 
-Run with: python -m unittest discover -s Tests -p 'test.py'
+Run with: python -m unittest discover -s tests -p 'test.py'
 """
 
 import unittest

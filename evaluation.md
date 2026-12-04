@@ -22,7 +22,7 @@ Computing the energy matrix and filling the dynamic programming table each take 
 
 ## Testing
 
-We used Python's `unittest` framework to check seam selection, energy calculation, removal, and invalid inputs. Run the suite with `python -m unittest discover -s Tests -p 'test.py'`. All eight tests passed.
+We used Python's `unittest` framework to check seam selection, energy calculation, removal, and invalid inputs. Run the suite with `python -m unittest discover -s tests -p 'test.py'`. All eight tests passed.
 
 The seam tests cover a single pixel, a single row, a single column, uniform energies with ties, diagonal paths, and paths along both image boundaries. They also compare the dynamic programming result with the recursive baseline on tied, boundary, diagonal, and competing-path cases. For a competing-path matrix, the test checks the expected minimum cost and verifies that consecutive seam columns differ by at most one.
 
@@ -40,4 +40,4 @@ The benchmark results support our expectation that the dynamic programming appro
 
 The results also have some limitations. We only benchmarked two small datasets, so the experiment does not fully show how quickly the performance difference would grow on larger images. The recursive baseline becomes expensive as the image height increases, which limits the sizes that can reasonably be compared. There is also some timing variation on the SMALL dataset because both algorithms finish in only a few microseconds, so normal timing and system overhead can have a noticeable effect. Our tests show that the baseline and dynamic programming methods agree on the minimum seam for the tested energy matrices, including boundary cases, ties, and competing paths. However, finding a minimum-energy seam only optimizes the energy rule being used. Removing a low-energy seam may still distort an important structure in an actual image, and high-contrast sensor static could receive a high energy value and remain in the image rather than being removed.
 
-![Baseline and proposed algorithm benchmark](src/benchmark_plot.png)
+![Baseline and proposed algorithm benchmark](results/benchmark_plot.png)

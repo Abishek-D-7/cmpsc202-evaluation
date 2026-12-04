@@ -1,6 +1,7 @@
 # Benchmark
 # Measures the run time of the benchmark algorithm and proposed algorithm
 
+from pathlib import Path
 from time import perf_counter
 import pandas as pd
 from data import datasets
@@ -66,7 +67,8 @@ def run_benchmarks():
         [df_energy, df_proposed, df_base, df_remove, df_carve], ignore_index = True
     )
 
-    df_all.to_csv("empirical_results.csv", index = False)
+    results_path = Path(__file__).resolve().parent.parent / "results" / "empirical_results.csv"
+    df_all.to_csv(results_path, index = False)
     print("All Times: ")
     print(df_all)
 

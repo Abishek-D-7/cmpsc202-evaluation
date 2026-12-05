@@ -32,7 +32,12 @@ These tests use small, in-memory arrays rather than image files. They do not ass
 
 ## Benchmark method
 
-[TODO: describe the benchmark script, input generation, and measured data. Include hardware and software environment, number of repetitions, and any timeouts or limits.]
+
+The benchmark code breaks down main into each function, and using our test datasets, tested the timing of each one. We used a SMALL and MEDIUM dataset, and times each functions completion. This is repeated 5 times for each function, and then transported into a CSV file. We limited our data set to only SMALL and MEDIUM to protect against the rapid growth of the baseline solution, and keep the time comparison fair. 
+
+The breakdown to time each function separately is to cleanly separate each function to be able to compare strickly the dynamic programming approach and the baseline without the other functions interference. The timing of each function was repeated 5 times to account for laptop background processes and create a smoother and more accurate median. 
+
+Import of pandas was used to create the `empirical_results.csv` file. `perf_counter` was use as a timer throughout the test and give result in milliseconds. 
 
 ## Findings and limitations
 

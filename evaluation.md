@@ -1,7 +1,7 @@
 # Deliverable 2: Implementation and Evaluation
 
 **Team:** Lynsey Arthur, Abishek Dhakal, Jayden Wilson, Sam  
-**Date:** November 19th, 2026  
+**Date:** November 19th, 2026
 
 ## Problem and approach
 
@@ -22,7 +22,7 @@ Computing the energy matrix and filling the dynamic programming table each take 
 
 ## Testing
 
-We used Python's `unittest` framework to check seam selection, energy calculation, removal, and invalid inputs. Run the suite with `python -m unittest discover -s tests -p 'test.py'`. All eight tests passed.
+We used Python's `unittest` framework to check seam selection, energy calculation, removal, and invalid inputs. Run the suite with `uv run python -m unittest discover -s Tests -p 'test.py'`. All eight tests passed.
 
 The seam tests cover a single pixel, a single row, a single column, uniform energies with ties, diagonal paths, and paths along both image boundaries. They also compare the dynamic programming result with the recursive baseline on tied, boundary, diagonal, and competing-path cases. For a competing-path matrix, the test checks the expected minimum cost and verifies that consecutive seam columns differ by at most one.
 
@@ -32,12 +32,11 @@ These tests use small, in-memory arrays rather than image files. They do not ass
 
 ## Benchmark method
 
+The benchmark separates the main workflow into individual functions so that we can measure the performance of each part. We use two fixed test datasets, SMALL and MEDIUM, containing 9 and 25 pixels. For each dataset, the benchmark measures `calculate_energy`, the proposed dynamic programming `find_seam` algorithm, the recursive baseline `find_seam_recursive`, `remove_seam`, and the complete `carve_one_seam` workflow.
 
-The benchmark code breaks down main into each function, and using our test datasets, tested the timing of each one. We used a SMALL and MEDIUM dataset, and times each functions completion. This is repeated 5 times for each function, and then transported into a CSV file. We limited our data set to only SMALL and MEDIUM to protect against the rapid growth of the baseline solution, and keep the time comparison fair. 
+Each measurement is repeated 5 times using Python's `perf_counter()`, and the individual runtimes are saved to `results/empirical_results.csv`. Separating the functions allows us to compare the dynamic programming seam search directly with the recursive baseline without including energy calculation or seam removal in those measurements. Repeating the measurements also helps us observe normal run-to-run timing variation.
 
-The breakdown to time each function separately is to cleanly separate each function to be able to compare strickly the dynamic programming approach and the baseline without the other functions interference. The timing of each function was repeated 5 times to account for laptop background processes and create a smoother and more accurate median. 
-
-Import of pandas was used to create the `empirical_results.csv` file. `perf_counter` was use as a timer throughout the test and give result in milliseconds. 
+We limited the benchmark to the SMALL and MEDIUM datasets because the recursive baseline has exponential worst-case growth and becomes increasingly expensive as image height increases. `pandas` is used to organize and save the measurements to the CSV file. `perf_counter()` reports elapsed time in seconds, although many of our measurements are small enough to also be discussed in microseconds. The benchmark does not use an explicit timeout.
 
 ## Findings and limitations
 
